@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Base64 Image Viewer</title>
+        <link rel="stylesheet" href="css/style.css" />
+        <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+        <script src="js/app.js" defer></script>
+    </head>
+    <body>
+        <header>Base64 Image Viewer</header>
+
+        <div class="content">
+            <div class="editor">
+                <div id="linenumbers" class="line-numbers"></div>
+                <textarea
+                    id="input"
+                    wrap="off"
+                    placeholder="Paste base64 images here (one per line)..."
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+            <div id="images"></div>
+        </div>
+
+        <footer>
+            <div class="footer-section">
+                <button id="downloadAll">Download All</button>
+            </div>
+
+            <div class="footer-section">
+                <div>Good: <span id="goodCount" class="val">0</span></div>
+                <div>Bad: <span id="badCount" class="val">0</span></div>
+            </div>
+
+            <div class="footer-section">
+                <div>PNG: <span id="pngCount" class="val">0</span></div>
+                <div>JPG: <span id="jpgCount" class="val">0</span></div>
+                <div>GIF: <span id="gifCount" class="val">0</span></div>
+            </div>
+        </footer>
+    </body>
+</html>

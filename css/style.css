@@ -1,0 +1,153 @@
+:root {
+    --primary: #89acf0;
+    --darker: #005cde;
+    --lighter: #d8e7ff;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--lighter);
+    color: var(--darker);
+}
+
+header {
+    background: var(--darker);
+    color: var(--lighter);
+    padding: 15px 20px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.content {
+    padding: 20px;
+    padding-bottom: 120px;
+}
+
+.editor {
+    display: flex;
+    border: 2px solid var(--darker);
+    border-radius: 6px;
+    background: white;
+    height: 200px;
+    overflow: hidden;
+}
+
+.line-numbers {
+    background: var(--lighter);
+    color: var(--darker);
+    padding: 10px 5px;
+    user-select: none;
+    font-family: monospace;
+    width: 50px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.line-numbers-inner div {
+    height: 20px;
+    line-height: 20px;
+    text-align: right;
+    padding-right: 5px;
+}
+
+textarea {
+    width: 100%;
+    border: none;
+    outline: none;
+    padding: 10px;
+    font-family: monospace;
+    line-height: 20px;
+    resize: none;
+    white-space: nowrap;
+    overflow: auto;
+    box-sizing: border-box;
+    color: var(--darker);
+}
+
+textarea::placeholder {
+    color: var(--primary);
+}
+
+#images {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.img-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.index-label {
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: var(--darker);
+}
+
+.img-card {
+    background: var(--primary);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+img {
+    max-width: 300px;
+    max-height: 300px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.error {
+    color: var(--darker);
+    font-weight: bold;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--darker);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    gap: 12px;
+}
+
+.footer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+    color: var(--lighter);
+    min-width: 100px;
+    width: fit-content;
+    padding: 10px 30px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+footer button {
+    background: var(--primary);
+    color: var(--darker);
+    border: none;
+    padding: 12px 18px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+footer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.val {
+    font-weight: normal;
+}
