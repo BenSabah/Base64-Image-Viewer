@@ -4,6 +4,11 @@
     --lighter: #d8e7ff;
 }
 
+/* Reset & Base Styles */
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
@@ -15,6 +20,10 @@ header {
     background: var(--darker);
     color: var(--lighter);
     padding: 15px 20px;
+}
+
+header h1 {
+    margin: 0;
     font-size: 20px;
     font-weight: bold;
 }
@@ -24,24 +33,25 @@ header {
     padding-bottom: 120px;
 }
 
+/* Editor Section */
 .editor {
     display: flex;
     border: 2px solid var(--darker);
     border-radius: 6px;
-    background: white;
+    background: #ffffff;
     height: 200px;
     overflow: hidden;
 }
 
 .line-numbers {
+    width: 50px;
+    padding: 10px 5px;
     background: var(--lighter);
     color: var(--darker);
-    padding: 10px 5px;
-    user-select: none;
     font-family: monospace;
-    width: 50px;
-    box-sizing: border-box;
+    user-select: none;
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .line-numbers-inner div {
@@ -53,23 +63,24 @@ header {
 
 textarea {
     width: 100%;
+    padding: 10px;
     border: none;
     outline: none;
-    padding: 10px;
     font-family: monospace;
     line-height: 20px;
     resize: none;
     white-space: nowrap;
     overflow: auto;
-    box-sizing: border-box;
     color: var(--darker);
+    background: transparent;
 }
 
 textarea::placeholder {
     color: var(--primary);
 }
 
-#images {
+/* Image Gallery Section */
+.images-container {
     margin-top: 20px;
     display: flex;
     flex-wrap: wrap;
@@ -83,18 +94,19 @@ textarea::placeholder {
 }
 
 .index-label {
-    font-weight: bold;
     margin-bottom: 6px;
+    font-weight: bold;
     color: var(--darker);
 }
 
 .img-card {
-    background: var(--primary);
     padding: 10px;
+    background: var(--primary);
     border-radius: 10px;
 }
 
-img {
+.img-card img {
+    display: block;
     max-width: 300px;
     max-height: 300px;
     border-radius: 6px;
@@ -102,10 +114,11 @@ img {
 }
 
 .error {
-    color: var(--darker);
     font-weight: bold;
+    color: var(--darker);
 }
 
+/* Footer Section */
 footer {
     position: fixed;
     bottom: 0;
@@ -115,7 +128,6 @@ footer {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    box-sizing: border-box;
     gap: 12px;
 }
 
@@ -123,24 +135,25 @@ footer {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 13px;
-    color: var(--lighter);
     min-width: 100px;
     width: fit-content;
     padding: 10px 30px;
     flex: 0 0 auto;
+    font-size: 13px;
+    color: var(--lighter);
     white-space: nowrap;
 }
 
 footer button {
+    padding: 12px 18px;
     background: var(--primary);
     color: var(--darker);
     border: none;
-    padding: 12px 18px;
-    font-weight: bold;
     border-radius: 10px;
+    font-weight: bold;
     cursor: pointer;
     white-space: nowrap;
+    transition: opacity 0.2s ease;
 }
 
 footer button:disabled {

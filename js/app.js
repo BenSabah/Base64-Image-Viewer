@@ -1,3 +1,5 @@
+"use strict";
+
 document.addEventListener("DOMContentLoaded", () => {
     const textarea = document.getElementById("input");
     const lineNumbers = document.getElementById("linenumbers");
@@ -11,12 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const downloadBtn = document.getElementById("downloadAll");
 
     let data = [];
+    let debounceTimer = null;
 
     downloadBtn.addEventListener("click", downloadAll);
 
     function updateLineNumbers() {
         const lines = textarea.value.split("\n");
-        lineNumbers.innerHTML = "";
+        const fragment = document.createDocumentFragment();
 
         const inner = document.createElement("div");
         inner.className = "line-numbers-inner";
@@ -27,20 +30,26 @@ document.addEventListener("DOMContentLoaded", () => {
             inner.appendChild(div);
         });
 
-        lineNumbers.appendChild(inner);
+        fragment.appendChild(inner);
+        lineNumbers.replaceChildren(fragment);
     }
 
-    function sync() {
+    function syncScroll() {
         const offset = textarea.scrollTop;
         const inner = lineNumbers.querySelector(".line-numbers-inner");
-        if (inner) inner.style.transform = `translateY(${-offset}px)`;
+        if (inner) {
+            inner.style.transform = `translateY(${-offset}px)`;
+        }
     }
 
-    textarea.addEventListener("scroll", sync);
+    textarea.addEventListener("scroll", syncScroll);
     textarea.addEventListener("input", () => {
         updateLineNumbers();
-        sync();
-        parseInput();
+        syncScroll();
+
+        // Debounce parsing for optimal performance on large payloads
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(parseInput, 100);
     });
 
     function parseInput() {
@@ -52,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 return {
                     index,
                     raw: trimmed,
-                    valid: trimmed.length > 0 && trimmed.startsWith("data:image"),
+                    valid: trimmed.length > 0 && /^data:image\//i.test(trimmed),
                 };
             })
             .filter((item) => item.raw.length > 0);
@@ -61,15 +70,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getExtension(base64) {
-        const match = base64.match(/^data:image\/(png|jpeg|jpg|gif)/);
+        const match = base64.match(/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml)/i);
         if (!match) return "png";
-        return match[1] === "jpeg" ? "jpg" : match[1];
+        const format = match[1].toLowerCase();
+        return format === "jpeg" ? "jpg" : format;
     }
 
     function render() {
-        imagesContainer.innerHTML = "";
-
-        let counts = { png: 0, jpg: 0, gif: 0 };
+        const fragment = document.createDocumentFragment();
+        const counts = {png: 0, jpg: 0, gif: 0};
         let good = 0;
         let bad = 0;
 
@@ -95,16 +104,17 @@ document.addEventListener("DOMContentLoaded", () => {
             } else {
                 const img = document.createElement("img");
                 img.src = item.raw;
+                img.alt = `Base64 image preview ${item.index + 1}`;
                 img.title = `Click to download image ${item.index + 1}`;
 
                 img.addEventListener("click", () => {
                     const ext = getExtension(item.raw);
-                    const a = document.createElement("a");
-                    a.href = item.raw;
-                    a.download = `fromBase64_${item.index + 1}.${ext}`;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
+                    const link = document.createElement("a");
+                    link.href = item.raw;
+                    link.download = `fromBase64_${item.index + 1}.${ext}`;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
                 });
 
                 const ext = getExtension(item.raw);
@@ -116,8 +126,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             block.appendChild(label);
             block.appendChild(card);
-            imagesContainer.appendChild(block);
+            fragment.appendChild(block);
         });
+
+        imagesContainer.replaceChildren(fragment);
 
         goodCountEl.textContent = good;
         badCountEl.textContent = bad;
@@ -129,35 +141,43 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function downloadAll() {
-        const zip = new JSZip();
+        if (typeof JSZip === "undefined") {
+            console.error("JSZip library is missing.");
+            return;
+        }
 
+        const zip = new JSZip();
         let count = 0;
 
         data.forEach((item) => {
-            if (!item.valid) return;
+            if (!item.valid || !item.raw.includes(",")) return;
 
             const ext = getExtension(item.raw);
             const filename = `fromBase64_${item.index + 1}.${ext}`;
+            const parts = item.raw.split(",");
 
-            const base64Data = item.raw.split(",")[1];
-            zip.file(filename, base64Data, { base64: true });
-
-            count++;
+            if (parts.length > 1) {
+                zip.file(filename, parts[1], {base64: true});
+                count++;
+            }
         });
 
         if (count === 0) return;
 
-        const content = await zip.generateAsync({ type: "blob" });
-
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(content);
-        a.download = "base64_images.zip";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        try {
+            const content = await zip.generateAsync({type: "blob"});
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(content);
+            link.download = "base64_images.zip";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } catch (err) {
+            console.error("Failed to generate zip file:", err);
+        }
     }
 
-    // Initial setup call
+    // Initial setup execution
     updateLineNumbers();
     parseInput();
 });
