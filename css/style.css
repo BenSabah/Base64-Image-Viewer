@@ -20,6 +20,10 @@ header {
     background: var(--darker);
     color: var(--lighter);
     padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 header h1 {
@@ -144,6 +148,7 @@ footer {
     white-space: nowrap;
 }
 
+.action-btn,
 footer button {
     padding: 12px 18px;
     background: var(--primary);
@@ -156,6 +161,17 @@ footer button {
     transition: opacity 0.2s ease;
 }
 
+.action-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.action-btn:hover:not(:disabled),
+footer button:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.action-btn:disabled,
 footer button:disabled {
     opacity: 0.5;
     cursor: not-allowed;

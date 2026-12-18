@@ -11,11 +11,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const jpgCountEl = document.getElementById("jpgCount");
     const gifCountEl = document.getElementById("gifCount");
     const downloadBtn = document.getElementById("downloadAll");
+    const loadSampleBtn = document.getElementById("loadSample");
 
     let data = [];
     let debounceTimer = null;
 
     downloadBtn.addEventListener("click", downloadAll);
+    if (loadSampleBtn) {
+        loadSampleBtn.addEventListener("click", loadSample);
+    }
+
+    function loadSample() {
+        if (typeof window.SAMPLE_BASE64_DATA !== "string") {
+            console.error("Sample data is not available.");
+            return;
+        }
+        textarea.value = window.SAMPLE_BASE64_DATA;
+        textarea.scrollTop = 0;
+        clearTimeout(debounceTimer);
+        updateLineNumbers();
+        syncScroll();
+        parseInput();
+    }
 
     function updateLineNumbers() {
         const lines = textarea.value.split("\n");
@@ -178,6 +195,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initial setup execution
-    updateLineNumbers();
-    parseInput();
+    if (!textarea.value.trim() && typeof window.SAMPLE_BASE64_DATA === "string") {
+        loadSample();
+    } else {
+        updateLineNumbers();
+        parseInput();
+    }
 });
