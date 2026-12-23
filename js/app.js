@@ -1,6 +1,9 @@
 "use strict";
 
 document.addEventListener("DOMContentLoaded", () => {
+    const VALID_IMAGE_RE = /^data:image\//i;
+    const IMAGE_FORMAT_RE = /^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml)/i;
+
     const textarea = document.getElementById("input");
     const lineNumbers = document.getElementById("linenumbers");
     const imagesContainer = document.getElementById("images");
@@ -13,12 +16,52 @@ document.addEventListener("DOMContentLoaded", () => {
     const downloadBtn = document.getElementById("downloadAll");
     const loadSampleBtn = document.getElementById("loadSample");
 
+    const lineNumbersInner = document.createElement("div");
+    lineNumbersInner.className = "line-numbers-inner";
+    lineNumbers.replaceChildren(lineNumbersInner);
+
     let data = [];
+    let goodCount = 0;
+    let lastLineCount = 0;
     let debounceTimer = null;
+    let isZipping = false;
 
     downloadBtn.addEventListener("click", downloadAll);
     if (loadSampleBtn) {
         loadSampleBtn.addEventListener("click", loadSample);
+    }
+
+    imagesContainer.addEventListener("click", (event) => {
+        const img = event.target.closest("img[data-pos]");
+        if (!img) return;
+        const item = data[Number(img.dataset.pos)];
+        if (!item || !item.valid) return;
+        triggerDownload(item.raw, `fromBase64_${item.index + 1}.${item.ext}`);
+    });
+
+    function triggerDownload(href, filename) {
+        const link = document.createElement("a");
+        link.href = href;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+
+    function countLines(text) {
+        let count = 1;
+        let idx = -1;
+        while ((idx = text.indexOf("\n", idx + 1)) !== -1) {
+            count++;
+        }
+        return count;
+    }
+
+    function extractExtension(base64) {
+        const match = IMAGE_FORMAT_RE.exec(base64);
+        if (!match) return "png";
+        const format = match[1].toLowerCase();
+        return format === "jpeg" ? "jpg" : format;
     }
 
     function loadSample() {
@@ -35,31 +78,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateLineNumbers() {
-        const lines = textarea.value.split("\n");
-        const fragment = document.createDocumentFragment();
+        const lineCount = countLines(textarea.value);
+        if (lineCount === lastLineCount) return;
 
-        const inner = document.createElement("div");
-        inner.className = "line-numbers-inner";
+        if (lineCount > lastLineCount) {
+            const fragment = document.createDocumentFragment();
+            for (let i = lastLineCount + 1; i <= lineCount; i++) {
+                const div = document.createElement("div");
+                div.textContent = i;
+                fragment.appendChild(div);
+            }
+            lineNumbersInner.appendChild(fragment);
+        } else {
+            while (lineNumbersInner.childElementCount > lineCount) {
+                lineNumbersInner.lastElementChild.remove();
+            }
+        }
 
-        lines.forEach((_, i) => {
-            const div = document.createElement("div");
-            div.textContent = i + 1;
-            inner.appendChild(div);
-        });
-
-        fragment.appendChild(inner);
-        lineNumbers.replaceChildren(fragment);
+        lastLineCount = lineCount;
     }
 
     function syncScroll() {
-        const offset = textarea.scrollTop;
-        const inner = lineNumbers.querySelector(".line-numbers-inner");
-        if (inner) {
-            inner.style.transform = `translateY(${-offset}px)`;
-        }
+        lineNumbersInner.style.transform = `translate3d(0, ${-textarea.scrollTop}px, 0)`;
     }
 
-    textarea.addEventListener("scroll", syncScroll);
+    textarea.addEventListener("scroll", syncScroll, {passive: true});
     textarea.addEventListener("input", () => {
         updateLineNumbers();
         syncScroll();
@@ -70,27 +113,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function parseInput() {
-        const lines = textarea.value.split("\n");
+        const text = textarea.value;
+        const nextData = [];
+        let start = 0;
+        let lineIndex = 0;
 
-        data = lines
-            .map((line, index) => {
-                const trimmed = line.trim();
-                return {
-                    index,
+        while (start <= text.length) {
+            const end = text.indexOf("\n", start);
+            const rawLine = end === -1 ? text.slice(start) : text.slice(start, end);
+            const trimmed = rawLine.trim();
+
+            if (trimmed.length > 0) {
+                const valid = VALID_IMAGE_RE.test(trimmed);
+                nextData.push({
+                    index: lineIndex,
                     raw: trimmed,
-                    valid: trimmed.length > 0 && /^data:image\//i.test(trimmed),
-                };
-            })
-            .filter((item) => item.raw.length > 0);
+                    valid,
+                    ext: valid ? extractExtension(trimmed) : "png",
+                });
+            }
 
+            if (end === -1) break;
+            start = end + 1;
+            lineIndex++;
+        }
+
+        data = nextData;
         render();
-    }
-
-    function getExtension(base64) {
-        const match = base64.match(/^data:image\/(png|jpeg|jpg|gif|webp|svg\+xml)/i);
-        if (!match) return "png";
-        const format = match[1].toLowerCase();
-        return format === "jpeg" ? "jpg" : format;
     }
 
     function render() {
@@ -99,7 +148,8 @@ document.addEventListener("DOMContentLoaded", () => {
         let good = 0;
         let bad = 0;
 
-        data.forEach((item) => {
+        for (let pos = 0; pos < data.length; pos++) {
+            const item = data[pos];
             const block = document.createElement("div");
             block.className = "img-block";
 
@@ -123,19 +173,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 img.src = item.raw;
                 img.alt = `Base64 image preview ${item.index + 1}`;
                 img.title = `Click to download image ${item.index + 1}`;
+                img.decoding = "async";
+                img.loading = "lazy";
+                img.dataset.pos = String(pos);
 
-                img.addEventListener("click", () => {
-                    const ext = getExtension(item.raw);
-                    const link = document.createElement("a");
-                    link.href = item.raw;
-                    link.download = `fromBase64_${item.index + 1}.${ext}`;
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                });
-
-                const ext = getExtension(item.raw);
-                counts[ext] = (counts[ext] || 0) + 1;
+                if (item.ext in counts) {
+                    counts[item.ext]++;
+                }
                 good++;
 
                 card.appendChild(img);
@@ -144,53 +188,64 @@ document.addEventListener("DOMContentLoaded", () => {
             block.appendChild(label);
             block.appendChild(card);
             fragment.appendChild(block);
-        });
+        }
 
         imagesContainer.replaceChildren(fragment);
 
+        goodCount = good;
         goodCountEl.textContent = good;
         badCountEl.textContent = bad;
-        pngCountEl.textContent = counts.png || 0;
-        jpgCountEl.textContent = counts.jpg || 0;
-        gifCountEl.textContent = counts.gif || 0;
+        pngCountEl.textContent = counts.png;
+        jpgCountEl.textContent = counts.jpg;
+        gifCountEl.textContent = counts.gif;
 
-        downloadBtn.disabled = good === 0;
+        if (!isZipping) {
+            downloadBtn.disabled = good === 0;
+        }
     }
 
     async function downloadAll() {
-        if (typeof JSZip === "undefined") {
-            console.error("JSZip library is missing.");
+        if (isZipping || typeof JSZip === "undefined") {
+            if (typeof JSZip === "undefined") {
+                console.error("JSZip library is missing.");
+            }
             return;
         }
 
         const zip = new JSZip();
         let count = 0;
 
-        data.forEach((item) => {
-            if (!item.valid || !item.raw.includes(",")) return;
+        for (let i = 0; i < data.length; i++) {
+            const item = data[i];
+            if (!item.valid) continue;
 
-            const ext = getExtension(item.raw);
-            const filename = `fromBase64_${item.index + 1}.${ext}`;
-            const parts = item.raw.split(",");
+            const commaIndex = item.raw.indexOf(",");
+            if (commaIndex === -1 || commaIndex === item.raw.length - 1) continue;
 
-            if (parts.length > 1) {
-                zip.file(filename, parts[1], {base64: true});
-                count++;
-            }
-        });
+            const filename = `fromBase64_${item.index + 1}.${item.ext}`;
+            zip.file(filename, item.raw.slice(commaIndex + 1), {base64: true});
+            count++;
+        }
 
         if (count === 0) return;
 
+        isZipping = true;
+        downloadBtn.disabled = true;
+
+        let objectUrl = null;
         try {
             const content = await zip.generateAsync({type: "blob"});
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(content);
-            link.download = "base64_images.zip";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            objectUrl = URL.createObjectURL(content);
+            triggerDownload(objectUrl, "base64_images.zip");
         } catch (err) {
             console.error("Failed to generate zip file:", err);
+        } finally {
+            if (objectUrl) {
+                const urlToRevoke = objectUrl;
+                setTimeout(() => URL.revokeObjectURL(urlToRevoke), 1000);
+            }
+            isZipping = false;
+            downloadBtn.disabled = goodCount === 0;
         }
     }
 

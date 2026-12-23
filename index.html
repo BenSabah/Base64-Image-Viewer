@@ -3,48 +3,93 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#07080a"/>
     <meta name="description" content="Fast and modern Base64 Image Viewer and Downloader tool."/>
     <title>Base64 Image Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    />
     <link rel="stylesheet" href="css/style.css"/>
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
     <script src="data/sample.js" defer></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
-<header>
-    <h1>Base64 Image Viewer</h1>
-    <button id="loadSample" class="action-btn" type="button">Load Sample</button>
+<header class="primary-nav">
+    <div class="nav-inner">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1>Base64 Image Viewer</h1>
+        </div>
+        <button id="loadSample" class="action-btn" type="button">Load Sample</button>
+    </div>
 </header>
 
 <main class="content">
-    <section class="editor" aria-label="Base64 Input Editor">
-        <div id="linenumbers" class="line-numbers" aria-hidden="true"></div>
-        <textarea
-                id="input"
-                wrap="off"
-                placeholder="Paste base64 images here (one per line)..."
-                spellcheck="false"
-                aria-label="Base64 Image Strings Input"
-        ></textarea>
-    </section>
+    <div class="command-palette-card">
+        <div class="palette-header">
+            <div class="palette-title">
+                <span class="traffic-lights" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+                <span class="palette-label">Base64 Input</span>
+            </div>
+            <div class="palette-hint">
+                <span>One data URI per line</span>
+                <kbd class="keycap">Paste</kbd>
+            </div>
+        </div>
+        <section class="editor" aria-label="Base64 Input Editor">
+            <div id="linenumbers" class="line-numbers" aria-hidden="true"></div>
+            <textarea
+                    id="input"
+                    wrap="off"
+                    placeholder="Paste base64 images here (one per line)..."
+                    spellcheck="false"
+                    aria-label="Base64 Image Strings Input"
+            ></textarea>
+        </section>
+    </div>
 
     <section id="images" class="images-container" aria-label="Parsed Image Gallery"></section>
 </main>
 
-<footer>
-    <div class="footer-section">
-        <button id="downloadAll" type="button" disabled>Download All</button>
-    </div>
+<footer class="status-bar">
+    <div class="footer-inner">
+        <div class="footer-section footer-actions">
+            <button id="downloadAll" type="button" disabled>Download All</button>
+        </div>
 
-    <div class="footer-section">
-        <div>Good: <span id="goodCount" class="val">0</span></div>
-        <div>Bad: <span id="badCount" class="val">0</span></div>
-    </div>
+        <div class="footer-section footer-metrics">
+            <div class="metric-chip metric-good">
+                <span class="metric-label">Good</span>
+                <span id="goodCount" class="val">0</span>
+            </div>
+            <div class="metric-chip metric-bad">
+                <span class="metric-label">Bad</span>
+                <span id="badCount" class="val">0</span>
+            </div>
+        </div>
 
-    <div class="footer-section">
-        <div>PNG: <span id="pngCount" class="val">0</span></div>
-        <div>JPG: <span id="jpgCount" class="val">0</span></div>
-        <div>GIF: <span id="gifCount" class="val">0</span></div>
+        <div class="footer-section footer-metrics">
+            <div class="metric-chip metric-png">
+                <span class="metric-label">PNG</span>
+                <span id="pngCount" class="val">0</span>
+            </div>
+            <div class="metric-chip metric-jpg">
+                <span class="metric-label">JPG</span>
+                <span id="jpgCount" class="val">0</span>
+            </div>
+            <div class="metric-chip metric-gif">
+                <span class="metric-label">GIF</span>
+                <span id="gifCount" class="val">0</span>
+            </div>
+        </div>
     </div>
 </footer>
 </body>
