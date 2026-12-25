@@ -16,14 +16,3 @@ A lightweight, client-side web app to preview, validate, and batch-download Base
 1. Open [index.html](index.html) locally or visit the live site—the 4 sample lines from [`data/sample.js`](data/sample.js) load automatically on startup.
 2. Paste your own `data:image/...;base64,...` strings (one per line) into the input box, or click **Load Sample** in the header anytime to restore the samples.
 3. Click an individual preview to save a single image, or click **Download All** to export a ZIP archive.
-
-## Project Structure
-
-```text
-.
-├── index.html       # Main page layout and counters
-├── css/style.css    # Styling for editor, gallery, and footer bar
-├── js/app.js        # Parsing, rendering, sample loading, and ZIP export logic
-├── data/sample.js   # Sample lines loaded by the "Load Sample" button
-└── data/base64.txt  # Extended Base64 test dataset
-```
